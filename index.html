@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>QuickThinking Series Episode 12</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background: radial-gradient(circle,#0b0f2a,#020617);
+  color:white;
+  text-align:center;
+}
+
+.container {
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+.title {
+  font-size:36px;
+  color:#ffd700;
+}
+
+.option {
+  display:block;
+  padding:10px;
+  margin:8px;
+  border-radius:10px;
+  border:1px solid #aaa;
+  cursor:pointer;
+}
+
+.option:hover { background:#3949ab; }
+
+.timer-bar {
+  height:10px;
+  background:red;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="title">NEET QTQS ⚡</div>
+
+<p>
+This episode has multiple Out Of Box questions with different time allotted...
+</p>
+
+<button onclick="startQuiz()" style="
+padding: 15px 30px;
+font-size: 18px;
+background-color: #28a745;
+color: white;
+border: none;
+border-radius: 8px;
+cursor: pointer;">
+Start Test
+</button>
+
+<div id="app"></div>
+</div>
+
+
+
+<script>
+function startQuiz() {
+    document.querySelector("button").style.display = "none";
+    loadQ();
+}
+
+const slides = [
+
+{qImg:"Slide1.png", aImg:"Slide2.png", answer:0, time:20},
+{qImg:"Slide3.png", aImg:"Slide4.png", answer:0, time:30},
+{qImg:"Slide5.png", aImg:"Slide6.png", answer:0, time:25},
+{qImg:"Slide7.png", aImg:"Slide8.png", answer:0, time:15},
+{qImg:"Slide9.png", aImg:"Slide10.png", answer:0, time:30},
+{qImg:"Slide11.png", aImg:"Slide12.png", answer:1, time:30},
+{qImg:"Slide13.png", aImg:"Slide14.png", answer:1, time:30},
+{qImg:"Slide15.png", aImg:"Slide16.png", answer:0, time:20},
+{qImg:"Slide17.png", aImg:"Slide18.png", answer:1, time:20},
+
+
+
+];
+
+let i=0, score=0, selected=null, timer, t, attempted=0;
+function loadQ(){
+if(i>=slides.length){ result(); return; }
+
+selected=null;
+let s = slides[i];
+
+document.getElementById("app").innerHTML = `
+<img src="${s.qImg}" style="width:100%; border-radius:15px;">
+
+<div class="option" onclick="select(0)">Option A</div>
+<div class="option" onclick="select(1)">Option B</div>
+<div class="option" onclick="select(2)">Option C</div>
+<div class="option" onclick="select(3)">Option D</div>
+
+<div class="timer-bar" id="bar"></div>
+<button onclick="submit()">Submit</button>
+`;
+
+start(s.time);
+}
+
+function select(x){
+selected=x;
+let ops=document.getElementsByClassName("option");
+for(let o of ops) o.style.background="";
+ops[x].style.background="#00c853";
+}
+
+function start(d){
+clearInterval(timer);
+t=d;
+
+timer=setInterval(()=>{
+t--;
+document.getElementById("bar").style.width=(t/d)*100+"%";
+
+if(t<=0){
+clearInterval(timer);
+submit();
+}
+},1000);
+}
+
+function submit(){
+clearInterval(timer);
+let s = slides[i];
+
+if(selected === null){
+  // not attempted
+}
+else{
+  attempted++;
+
+  if(selected === s.answer) score += 4;
+  else score -= 1;
+}
+
+document.getElementById("app").innerHTML = `
+<img src="${s.aImg}" style="width:100%;">
+<button onclick="next()">Next</button>
+`;
+}
+
+
+function next(){
+i++;
+loadQ();
+}
+
+function result(){
+document.getElementById("app").innerHTML = `
+<h1>Final Score: ${score}</h1>
+<p>Accuracy: ${attempted ? ((score/(attempted*4))*100).toFixed(1) : 0}%</p>
+<p>Total Questions: ${slides.length}</p>
+<p>Attempted: ${attempted}</p>
+
+<p>+4 / -1 / 0</p>
+`;
+}
+
+
+
+</script>
+
+</body>
+</html>
